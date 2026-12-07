@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Bus Booking</title>
+<style>
+body {
+  background-color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.container {
+  width: 80%;
+  max-width: 500px;
+  text-align: center;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+.hidden {
+  display: none;
+}
+button {
+  background-color: blue;
+  color: white;
+  padding: 10px 20px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+input, select {
+  padding: 10px;
+  width: 100%;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="page1">
+    <h1>Welcome to Happy Bus</h1>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Bus_pic.png/800px-Bus_pic.png" alt="Bus Logo">
+    <button onclick="nextPage(2)">Start Booking</button>
+  </div>
+
+  <div id="page2" class="hidden">
+    <h2>Login</h2>
+    <input id="username" type="text" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="validatePage2()">Next</button>
+  </div>
+
+  <div id="page3" class="hidden">
+    <h2>Select Route & Date</h2>
+    <select id="from">
+      <option value="">From</option>
+      <option value="Hyderabad">Hyderabad</option>
+      <option value="Delhi">Delhi</option>
+    </select>
+    <select id="to">
+      <option value="">To</option>
+      <option value="Mumbai">Mumbai</option>
+      <option value="Chennai">Chennai</option>
+    </select>
+    <input type="date" id="journeyDate">
+    <p id="price"></p>
+    <button onclick="showPrice()">Show Price</button>
+    <button onclick="validatePage3()">Next</button>
+  </div>
+
+  <div id="page4" class="hidden">
+    <h2>Bus Details</h2>
+    <select id="busType">
+      <option value="">Select Bus Type</option>
+      <option>Sleeper</option>
+      <option>Super Luxury</option>
+    </select>
+    <p>Select Seat</p>
+    <select id="seat">
+      <option value="">Select Seat</option>
+      <option>1C</option>
+      <option>2V</option>
+      <option>3V</option>
+    </select>
+    <button onclick="validatePage4()">Next</button>
+  </div>
+
+  <div id="page5" class="hidden">
+    <h2>Passenger Details</h2>
+    <input id="pname" type="text" placeholder="Name">
+    <input id="page" type="number" placeholder="Age">
+    <select id="gender">
+      <option value="">Select Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <button onclick="validatePage5()">Next</button>
+  </div>
+
+  <div id="page6" class="hidden">
+    <h2>Payment</h2>
+    <input id="cardNum" type="text" placeholder="Card Number">
+    <input id="cardName" type="text" placeholder="Card Holder Name">
+    <input id="cvv" type="text" placeholder="CVV">
+    <input type="month" id="expiry">
+    <button onclick="validatePage6()">Next</button>
+  </div>
+
+  <div id="page7" class="hidden">
+    <h2>Ticket Confirmed</h2>
+    <p id="summary"></p>
+    <p>Booking ID: <strong id="bookingId"></strong></p>
+    <p>Happy Journey!</p>
+  </div>
+</div>
+
+<script>
+let bookingData = {};
+
+function nextPage(pageNum) {
+  document.querySelectorAll(".container > div").forEach(div => div.classList.add("hidden"));
+  document.getElementById("page" + pageNum).classList.remove("hidden");
+  if (pageNum === 7) {
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+    const date = document.getElementById("journeyDate").value;
+    const busType = document.getElementById("busType").value;
+    const seat = document.getElementById("seat").value;
+    const pname = document.getElementById("pname").value;
+    const page = document.getElementById("page").value;
+    const gender = document.getElementById("gender").value;
+
+    bookingData = {from, to, date, busType, seat, pname, page, gender};
+
+    document.getElementById("summary").innerHTML = `From: ${from}<br>To: ${to}<br>Date: ${date}<br>Bus: ${busType}<br>Seat: ${seat}<br>Passenger: ${pname}, Age: ${page}, Gender: ${gender}<br>Price: ₹300`;
+    document.getElementById("bookingId").innerText = 'BU' + Math.floor(Math.random() * 100000);
+  }
+}
+
+function showPrice() {
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  if (from && to && from != to) {
+    document.getElementById("price").innerText = "Ticket Price: ₹300";
+  } else {
+    document.getElementById("price").innerText = "Please select valid locations";
+  }
+}
+
+function validatePage2() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  if (username && password) nextPage(3);
+  else alert("Please fill in both username and password.");
+}
+
+function validatePage3() {
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const date = document.getElementById("journeyDate").value;
+  if (from && to && from != to && date) nextPage(4);
+  else alert("Please fill in all travel details correctly.");
+}
+
+function validatePage4() {
+  const busType = document.getElementById("busType").value;
+  const seat = document.getElementById("seat").value;
+  if (busType && seat) nextPage(5);
+  else alert("Please select bus type and seat.");
+}
+
+function validatePage5() {
+  const pname = document.getElementById("pname").value;
+  const page = document.getElementById("page").value;
+  const gender = document.getElementById("gender").value;
+  if (pname && page && gender) nextPage(6);
+  else alert("Please enter passenger details.");
+}
+
+function validatePage6() {
+  const cardNum = document.getElementById("cardNum").value;
+  const cardName = document.getElementById("cardName").value;
+  const cvv = document.getElementById("cvv").value;
+  const expiry = document.getElementById("expiry").value;
+  if (cardNum && cardName && cvv && expiry) nextPage(7);
+  else alert("Please fill in all payment details.");
+}
+</script>
+</body>
+</html>
